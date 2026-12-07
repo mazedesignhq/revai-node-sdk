@@ -4,11 +4,11 @@ name: CI
 
 # Controls when the action will run.
 on:
-  # Triggers the workflow on push or pull request events but only for the develop branch
+  # Triggers the workflow on push or pull request events but only for the develop and maze-npm-fork branches
   push:
-    branches: [ develop ]
+    branches: [ develop, maze-npm-fork ]
   pull_request:
-    branches: [ develop ]
+    branches: [ develop, maze-npm-fork ]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -18,31 +18,19 @@ jobs:
   lint:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [17.x]
-
     steps:
     - uses: actions/checkout@v3
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
+    - name: Setup Node.js (mise)
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
     - run: npm ci
     - run: npm run lint
   unit-tests:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [8.x, 10.x, 12.x, 14.x, 16.x, 17.x]
-
     steps:
     - uses: actions/checkout@v3
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
+    - name: Setup Node.js (mise)
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
     - run: npm ci
     - run: npm run build --if-present
     - run: npm run unit-test
@@ -51,20 +39,14 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [8.x, 10.x, 12.x, 14.x, 16.x, 17.x]
-
     steps:
     - uses: actions/checkout@v3
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
-      with:
-        node-version: ${{ matrix.node-version }}
+    - name: Setup Node.js (mise)
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
     - run: npm ci
     - run: npm run build --if-present
     - run: node build_release_package_json.js
-    - name: Integration tests ${{ matrix.node-version }}
+    - name: Integration tests
       env:
         BASE_URL: ${{ secrets.BASE_URL }}
         API_KEY: ${{ secrets.API_KEY }}
